@@ -127,7 +127,7 @@ def from_file(p: Path) -> list[dict]:
             raise Problem(f"request {n} in {p}: each quote needs a text")
         if not quotes and not str(r.get("summary") or "").strip():
             raise Problem(f"request {n} in {p} needs a summary or a quote")
-        rows.append({"id": r.get("id"), "theme": r["theme"].strip(), "summary": r.get("summary") or "",
+        rows.append({"id": r.get("id"), "theme": str(r["theme"]).strip(), "summary": str(r.get("summary") or ""),
                      "accounts": r.get("accounts"), "quotes": quotes})
     return rows
 
@@ -248,7 +248,10 @@ def cmd_run(a) -> None:
     tool.claude_bin()  # fail before the copy when Claude Code is missing
     snap.ensure_snapshot(repo, sha, snap.default_home())  # once, before the questions run side by side
     results = beside(plan, ".results.json")
-    old = {r["id"]: r for r in read_json(results)["requests"]} if results.exists() else {}
+    try:
+        old = {r["id"]: r for r in read_json(results)["requests"]} if results.exists() else {}
+    except (KeyError, TypeError):
+        raise Problem(f"{results} was not written by this tool: rename it, then run again")
     todo = []
     for r in rows:
         was = old.get(r["id"], {}).get("answer") or {}

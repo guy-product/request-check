@@ -9,7 +9,7 @@ Customers ask for things your product may already do. request-check takes your t
 | Already there | Yes | Help customers find it |
 | Not sure | No answer held up | Ask an engineer. It is never counted as a no |
 
-Requests keep the order you give them. Each one shows the accounts behind it, a customer quote and the main finding with a link to the code; the rest is folded.
+Within each list, requests keep your order. Each one shows the accounts behind it, a customer quote and the main finding with a link to the code; the rest is folded.
 
 ## See it
 
@@ -23,11 +23,12 @@ Already there   Dark mode                  each user can pick Dark, Light or Sys
 
 ## Try it
 
-Needs Python 3.10 or later, git, Claude Code and [pm-code-answers](https://github.com/guy-product/pm-code-answers) in the folder next to this one (or give its folder with `--pm-code-answers`). Use `py -3` in place of `python3` on Windows.
+Needs Python 3.10 or later, git, Claude Code and [pm-code-answers](https://github.com/guy-product/pm-code-answers) in the folder next to this one (or give its folder with `--pm-code-answers`). For your own product, point `--repo` at its git folder. Use `py -3` in place of `python3` on Windows.
 
 ```bash
+git clone https://github.com/Unleash/unleash ../unleash
 python3 request_check.py plan examples/requests.json
-python3 request_check.py run requests.plan.json --repo /path/to/unleash
+python3 request_check.py run requests.plan.json --repo ../unleash
 ```
 
 1. `plan` writes one question per request to `requests.plan.json`. Read them and edit any that miss the point: the answer is only as good as the question
@@ -43,15 +44,23 @@ python3 request_check.py run requests.plan.json --repo /path/to/unleash
 ## What to trust
 
 - Code links come from pm-code-answers, which drops any line whose quote isn't in the code it cites
-- The "still missing" line under Half there is Claude's reading of the request against those lines. It is not checked in the code, and the report says so
+- Claude then compares each whole request with what the code showed and picks the list, so a yes to a narrow question can still land in Half there. The "Still missing" and "Watch out" lines come from that comparison. They are not checked in the code, and the report says so
 - It reads code, not your live setup: a feature can be in the code and still be off for a customer
-- Quotes are shown as you gave them. Your requests and quotes go to Claude, and the plan, results and report stay in the folder you run it from
+- Quotes are shown as you gave them. Your requests and quotes go to Claude. The plan, results and report stay in the folder you run it from; pm-code-answers keeps its answers and a copy of the product's code in `~/.pm-code-answers`, or where `PM_CODE_ANSWERS_HOME` points
 
 ## How well it sorts
 
-On 20 real feature requests from Unleash's public GitHub issues it sorted 19 right. The right answers were set before the run by two separate Claude labelers, who agreed on 19 of the 20; no person checked them. Every quote matched its issue, and all 151 code quotes were at the lines they cite. This is one product and 20 requests, so take it as a good sign, not a benchmark.
+Tested on 42 real feature requests from public GitHub issues. Claude labelers set the right answers from the code before each run; no person checked them. On Unleash two labelers worked apart and agreed on 19 of 20.
 
-The miss was a request for snapshot, diff and rollback: the product has only export and import, and the tool called that a no where the labels said half there.
+| Product | Requests | Sorted right |
+|---|---|---|
+| Unleash | 20 | 19, and 18 on a repeat |
+| Healthchecks | 10 | 7, then 8 after a fix made because of this result |
+| Uptime Kuma, never used for tuning | 12 | 10 |
+
+- No request landed in the opposite list: nothing the product has was called Build it, and nothing it lacks was called Already there. Every miss was on the edge of Half there, so read those lines before you decide
+- Every quote matched its issue, and all 458 code quotes were at the lines they cite
+- The Unleash and first Healthchecks scores are from before that fix, which compares the whole request with what the code showed
 
 ## Tests
 

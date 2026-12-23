@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+*.plan.json
+*.results.json
+*.report.md

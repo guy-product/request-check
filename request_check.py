@@ -109,6 +109,8 @@ def from_voice(ws: Path) -> list[dict]:
                 seen.add(i.get("account"))
                 quotes.append({"text": i["quote"], "source": f"{i.get('account') or 'unassigned'}, {i.get('date') or 'no date'}"})
         note = notes.get(r["theme"]) if isinstance(notes, dict) else ""
+        if isinstance(note, dict):  # pm-voice keeps {"description": "..."} per theme
+            note = note.get("description")
         rows.append({"theme": r["theme"], "summary": note if isinstance(note, str) and note else needs[0]["summary"],
                      "accounts": r["accounts"], "quotes": quotes[:5]})
     return rows

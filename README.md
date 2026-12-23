@@ -9,7 +9,7 @@ Customers ask for things your product may already do. request-check takes your t
 | Already there | Yes | Help customers find it |
 | Not sure | No answer held up | Ask an engineer. It is never counted as a no |
 
-Requests keep the order you give them. Each one shows the accounts behind it, a customer quote and links to the code.
+Requests keep the order you give them. Each one shows the accounts behind it, a customer quote and the main finding with a link to the code; the rest is folded.
 
 ## See it
 

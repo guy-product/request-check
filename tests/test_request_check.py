@@ -138,6 +138,18 @@ class Run(Case):
         self.assertIn(r"\[l\](http://z)", self.report())
 
 
+    def test_the_first_line_shows_and_the_rest_is_folded(self):
+        answer = {"verdict": "no", "lines": [{"text": t, "citations": [CITE]} for t in ("First", "Second")],
+                  "searched": [{"term": "sms", "matches": 0}]}
+        row = {"id": "R01", "theme": "A", "question": "Q", "quotes": [], "answer": answer}
+        rep = rc.report_md({"repo": "r", "sha": self.sha, "link": "", "requests": [row]})
+        shown, folded = rep.split("<details>")
+        self.assertIn("- What exists today: First `src/a b.ts:3`", shown)
+        for x in ("Second", "sms (0)", "Asked of the code: Q"):
+            self.assertIn(x, folded)
+            self.assertNotIn(x, shown)
+
+
 class Plan(Case):
     def test_plan_writes_a_question_per_request_and_keeps_edits(self):
         src = self.write([{"theme": "A", "summary": "a"}, {"theme": "B", "quotes": [{"text": "b"}]}, {"theme": "C", "summary": "c"}])

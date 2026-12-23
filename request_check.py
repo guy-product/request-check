@@ -28,7 +28,7 @@ MODEL = "opus"
 ASK_TYPES = ("request", "blocker", "pain", "objection", "churn_risk")  # pm-voice items that can be a need, best quote first
 GROUPS = [
     ("build", "Build it", "The code says no."),
-    ("half", "Half there", "The product does part of it, or only on some plans or behind a setting that is off."),
+    ("half", "Half there", "The product does part of it, or only on some plans or behind a setting that is off. \"Still missing\" is Claude's reading of the request, not checked in the code."),
     ("there", "Already there", "The product does it and customers still ask: help them find it."),
     ("unsure", "Not sure", "No answer held up in the code. A person should check. This is not a no."),
 ]
@@ -305,16 +305,20 @@ def report_md(data: dict) -> str:
             if r["quotes"]:
                 q = r["quotes"][0]
                 L += [f"> \"{plain(q['text'])}\"" + (f" ({plain(q['source'])})" if q.get("source") else ""), ""]
-            L.append(f"- Asked of the code: {plain(r['question'])}")
-            for x in r["answer"]["lines"]:
-                L.append(f"- {plain(x['text'])} {', '.join(cite(c, data) for c in x['citations'])}")
+            lines = [f"{plain(x['text'])} {', '.join(cite(c, data) for c in x['citations'])}" for x in r["answer"]["lines"]]
+            if lines:  # the first line holds the point; the rest is folded
+                L.append("- " + ("What exists today: " if g == "build" else "") + lines[0])
+            elif g == "build":
+                L.append("- Nothing like it was found in the code")
             if g == "half" and r.get("missing"):
-                L.append(f"- Still missing (Claude's reading of the request, not checked in the code): {plain(r['missing'])}")
-            terms = r["answer"].get("searched") or []
-            if g == "build" and terms:
-                L.append("- Searched the code for: " + ", ".join(f"{plain(t['term'])} ({t['matches']})" for t in terms))
+                L.append(f"- Still missing: {plain(r['missing'])}")
             if r["answer"].get("error"):
                 L.append(f"- No answer: {plain(r['answer']['error'])}")
+            more = [f"- Asked of the code: {plain(r['question'])}"] + [f"- {x}" for x in lines[1:]]
+            terms = r["answer"].get("searched") or []
+            if g == "build" and terms:
+                more.append("- Searched the code for: " + ", ".join(f"{plain(t['term'])} ({t['matches']})" for t in terms))
+            L += ["", "<details><summary>More from the code</summary>", "", *more, "", "</details>"]
     return "\n".join(L) + "\n"
 
 

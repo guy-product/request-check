@@ -154,6 +154,17 @@ class Run(Case):
         self.assertEqual(self.cli("run", p, "--repo", self.dir)[0], 0)
         self.assertEqual(self.asked, ["Q no"])
 
+    def test_a_results_file_from_elsewhere_is_one_plain_line(self):
+        p = self.plan("Q yes")
+        for data in ([], {}, {"requests": [1]}):
+            self.write(data, "needs.results.json")
+            code, out = self.cli("run", p, "--repo", self.dir)
+            self.assertEqual((code, self.asked), (1, []))
+            self.assertIn("was not written by this tool", out)
+
+    def test_a_number_as_theme_is_read(self):
+        self.assertEqual(rc.load_requests(self.write([{"theme": 5, "summary": 7}]), 0)[0]["theme"], "5")
+
     def test_a_plan_with_no_question_stops_before_any_call(self):
         code, out = self.cli("run", self.write([{"theme": "A", "summary": "s"}]), "--repo", self.dir)
         self.assertEqual((code, self.asked), (1, []))

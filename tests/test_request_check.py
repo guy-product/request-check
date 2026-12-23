@@ -44,9 +44,14 @@ class Case(unittest.TestCase):
         tool = SimpleNamespace(ask=ask, claude_bin=lambda: "claude")
         snap = SimpleNamespace(resolve_sha=lambda repo, ref: self.sha, ensure_snapshot=lambda *a: None, default_home=lambda: self.dir)
 
-        def claude(_tool, rules, entries, field):
-            self.batches.append(field)
-            return {e["id"]: "Q yes" if field == "question" else "No PDF export" for e in entries}
+        self.fits: dict[str, str] = {}
+
+        def claude(_tool, rules, entries, fields):
+            self.batches.append(sorted(fields))
+            if "question" in fields:
+                return {e["id"]: {"question": "Q yes"} for e in entries}
+            same = {"yes": "met", "partly": "part", "no": "unmet"}
+            return {e["id"]: {"fit": self.fits.get(e["id"], same[e["verdict"]]), "note": "No PDF export"} for e in entries}
 
         for name, new in (("load_answers_tool", lambda f: (tool, snap)), ("ask_claude", claude), ("code_link", lambda r: "https://github.com/o/r")):
             m = mock.patch.object(rc, name, new)
@@ -93,9 +98,9 @@ class Run(Case):
         self.assertIn('"please Q no" (Acme)', rep)
 
     def test_yes_with_no_line_left_is_not_sure(self):
-        self.assertEqual(rc.group_of({"verdict": "yes", "lines": []}), "unsure")
-        self.assertEqual(rc.group_of({"verdict": "partly", "lines": []}), "unsure")
-        self.assertEqual(rc.group_of({"verdict": "error"}), "unsure")
+        self.assertEqual(rc.group_of({"answer": {"verdict": "yes", "lines": []}, "fit": {"fit": "met"}}), "unsure")
+        self.assertEqual(rc.group_of({"answer": {"verdict": "partly", "lines": []}}), "unsure")
+        self.assertEqual(rc.group_of({"answer": {"verdict": "error"}}), "unsure")
 
     def test_a_rerun_asks_only_what_changed(self):
         p = self.plan("Q yes", "Q partly", "Q no")
@@ -112,6 +117,30 @@ class Run(Case):
         self.asked.clear()
         self.cli("run", p, "--repo", self.dir)
         self.assertEqual(len(self.asked), 3)
+
+    def test_the_whole_request_picks_the_list(self):
+        self.fits = {"R01": "part", "R02": "met"}
+        self.cli("run", self.plan("Q yes", "Q partly", "Q no", "Q open"), "--repo", self.dir)
+        self.assertEqual([rc.group_of(r) for r in self.results()], ["half", "there", "build", "unsure"])
+        self.assertIn("Still missing: No PDF export", self.report())
+        self.assertIn("Watch out: No PDF export", self.report())
+
+    def test_without_the_comparison_the_verdict_picks_the_list(self):
+        with mock.patch.object(rc, "ask_claude", side_effect=rc.Problem("down")):
+            code, out = self.cli("run", self.plan("Q yes", "Q no"), "--repo", self.dir)
+        self.assertEqual(code, 0)
+        self.assertIn("follow the code's verdict alone", out)
+        self.assertEqual([rc.group_of(r) for r in self.results()], ["there", "build"])
+
+    def test_a_changed_quote_is_compared_again(self):
+        p = self.plan("Q yes")
+        self.cli("run", p, "--repo", self.dir)
+        rows = json.loads(p.read_text(encoding="utf-8"))
+        rows[0]["quotes"][0]["text"] = "something else"
+        self.write(rows, "needs.plan.json")
+        self.asked.clear(), self.batches.clear()
+        self.cli("run", p, "--repo", self.dir)
+        self.assertEqual((self.asked, len(self.batches)), ([], 1))
 
     def test_a_failed_question_is_not_sure_and_is_asked_again(self):
         p = self.plan("Q yes", "Q no")
@@ -141,11 +170,11 @@ class Run(Case):
     def test_the_first_line_shows_and_the_rest_is_folded(self):
         answer = {"verdict": "no", "lines": [{"text": t, "citations": [CITE]} for t in ("First", "Second")],
                   "searched": [{"term": "sms", "matches": 0}]}
-        row = {"id": "R01", "theme": "A", "question": "Q", "quotes": [], "answer": answer}
+        row = {"id": "R01", "theme": "A", "question": "Q", "quotes": [{"text": "one"}, {"text": "two"}], "answer": answer}
         rep = rc.report_md({"repo": "r", "sha": self.sha, "link": "", "requests": [row]})
         shown, folded = rep.split("<details>")
         self.assertIn("- What exists today: First `src/a b.ts:3`", shown)
-        for x in ("Second", "sms (0)", "Asked of the code: Q"):
+        for x in ("Second", "sms (0)", 'Also said: "two"', "Asked of the code: Q"):
             self.assertIn(x, folded)
             self.assertNotIn(x, shown)
 

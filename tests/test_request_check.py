@@ -81,6 +81,10 @@ class Run(Case):
         self.assertEqual(code, 0, out)
         self.assertIn("Build it: 1, Half there: 1, Already there: 1, Not sure: 1", out)
         rep = self.report()
+        self.assertIn("| Build it | T Q no | 2 | nothing found |", rep)
+        top, rep = rep.split("\n\n## ", 1)
+        self.assertEqual([r.split(" | ")[1] for r in top.splitlines()[6:]], ["T Q no", "T Q partly", "T Q yes", "T Q open"])
+        rep = "## " + rep
         at = [rep.index(x) for x in ("## Build it", "T Q no", "## Half there", "T Q partly", "## Already there", "T Q yes", "## Not sure", "T Q open")]
         self.assertEqual(at, sorted(at))
         self.assertIn(f"https://github.com/o/r/blob/{self.sha}/src/a%20b.ts#L3-L4", rep)

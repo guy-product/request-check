@@ -1,0 +1,20 @@
+[
+  {
+    "theme": "Dark mode",
+    "summary": "Wants the admin pages in dark colors",
+    "accounts": 3,
+    "quotes": [{"text": "Our team works at night, please add a dark theme to the dashboard.", "source": "made up"}]
+  },
+  {
+    "theme": "Text message alerts",
+    "summary": "Wants a text message when a flag changes in production",
+    "accounts": 2,
+    "quotes": [{"text": "Send me a text message when someone changes a flag in production.", "source": "made up"}]
+  },
+  {
+    "theme": "Approval before a change",
+    "summary": "Wants a second person to approve production changes",
+    "accounts": 4,
+    "quotes": [{"text": "Nobody should change production without a second person approving it.", "source": "made up"}]
+  }
+]

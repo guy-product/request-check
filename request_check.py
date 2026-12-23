@@ -287,7 +287,13 @@ def cite(c: dict, data: dict) -> str:
 
 
 def report_md(data: dict) -> str:
-    L = ["# Request check", "", f"{len(data['requests'])} requests against {plain(data['repo'])} at commit {data['sha'][:7]}, in the order given."]
+    L = ["# Request check", "", f"{len(data['requests'])} requests against {plain(data['repo'])} at commit {data['sha'][:7]}, in the order given.", "",
+         "| List | Request | Accounts | Code |", "|---|---|---|---|"]
+    for g, name, _ in GROUPS:
+        for r in data["requests"]:
+            if group_of(r["answer"]) == g:
+                first = next((cite(c, data) for x in r["answer"]["lines"] for c in x["citations"]), "")
+                L.append(f"| {name} | {plain(r['theme'])} | {r.get('accounts') or ''} | {first or ('nothing found' if g == 'build' else '')} |")
     for g, name, note in GROUPS:
         rows = [r for r in data["requests"] if group_of(r["answer"]) == g]
         if not rows:

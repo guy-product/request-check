@@ -216,7 +216,7 @@ class Plan(Case):
         ws = self.dir / "ws"
         (ws / ".voice").mkdir(parents=True)
         (ws / ".voice" / "data.json").write_text(json.dumps({
-            "themes": {"Second": "note"}, "ranked": [{"theme": t, "accounts": 2} for t in ("Second", "Only pain", "First")],
+            "themes": {"Second": {"description": "note"}}, "ranked": [{"theme": t, "accounts": 2} for t in ("Second", "Only pain", "First")],
             "items": [item("Second", "pain", "A", "p"), item("Second", "request", "A", "r1"), item("Second", "request", "A", "r2"),
                       item("Second", "request", "B", "r3"), item("Only pain", "pain", "A", "p"), item("First", "blocker", "C", "b")]}), encoding="utf-8")
         rows = rc.load_requests(ws, 20)

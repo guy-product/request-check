@@ -167,11 +167,13 @@ def ask_claude(tool, rules: str, entries: list[dict], fields: dict) -> dict[str,
                                    errors="replace", timeout=600)
             except subprocess.TimeoutExpired:
                 raise Problem("Claude gave no answer after 10 minutes")
+    data = None
     try:
         data = json.loads(r.stdout)
         rows = data["structured_output"]["rows"]
     except (json.JSONDecodeError, KeyError, TypeError):
-        raise Problem(f"Claude gave no answer: {(r.stderr or r.stdout).strip()[:300]}")
+        said = data.get("result") if isinstance(data, dict) else None
+        raise Problem(f"Claude gave no answer: {str(said or r.stderr or r.stdout).strip()[:300]}")
     return {str(x["id"]): {f: " ".join(x[f].split()) for f in fields} for x in rows}
 
 

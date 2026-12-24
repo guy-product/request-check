@@ -4,7 +4,7 @@
   request_check.py plan INPUT [--top N] [--out FILE.plan.json]
   request_check.py run FILE.plan.json --repo PATH [--commit REF] [--jobs N]
 
-INPUT is a requests file:
+INPUT is a pm-voice workspace folder (built, so .voice/data.json exists) or a requests file:
   [{"theme": "...", "summary": "...", "accounts": 3, "quotes": [{"text": "...", "source": "..."}]}, ...]
 plan writes one product question per request, for you to read and edit. run answers each from the code with
 pm-code-answers and writes FILE.results.json and FILE.report.md. A rerun asks only what has no answer yet

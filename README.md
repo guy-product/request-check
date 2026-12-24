@@ -38,8 +38,7 @@ For your own product, point `--repo` at its git folder. `--top` sets how many re
 
 ## Your requests
 
-- To use a pm-voice workspace, give its folder in place of the file: `plan customer-voice`. It reads the ranked themes that hold a request or a blocker, in pm-voice's order.
-- To use a file, write a JSON list like [`examples/requests.json`](examples/requests.json). A `theme` is required, with a `summary` or a quote. The report also shows `accounts` and each quote's `source`.
+Write a JSON list like [`examples/requests.json`](examples/requests.json). A `theme` is required, with a `summary` or a quote. The report also shows `accounts` and each quote's `source`.
 
 ## What to trust
 

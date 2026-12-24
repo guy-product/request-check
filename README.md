@@ -1,5 +1,7 @@
 # request-check
 
+request-check is now part of [pm-code-answers](https://github.com/guy-product/pm-code-answers#check-a-list-of-customer-requests). This repo is archived.
+
 Customers ask for things your product may already do. request-check looks for each top request in the product's code and tells you which to build, which to finish, and which customers just can't find.
 
 | List | What the code says | What to do |

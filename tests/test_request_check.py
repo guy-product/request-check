@@ -233,6 +233,13 @@ class Link(unittest.TestCase):
             with mock.patch.object(subprocess, "run", return_value=SimpleNamespace(stdout=url + "\n")):
                 self.assertEqual(rc.code_link(Path(".")), want)
 
+    def test_a_logged_out_claude_says_so_in_plain_words(self):
+        tool = SimpleNamespace(launcher=lambda b: [b], claude_bin=lambda: "claude")
+        out = json.dumps({"is_error": True, "duration_ms": 1, "result": "Not logged in"})
+        with mock.patch.object(subprocess, "run", return_value=SimpleNamespace(stdout=out, stderr="")):
+            with self.assertRaisesRegex(rc.Problem, "^Claude gave no answer: Not logged in$"):
+                rc.ask_claude(tool, "", [], {})
+
     def test_a_missing_pm_code_answers_says_where_to_get_it(self):
         with self.assertRaisesRegex(rc.Problem, "github.com/guy-product/pm-code-answers"):
             rc.load_answers_tool("no-such-folder")
